@@ -755,9 +755,6 @@ static int Parser_finalize_read(Parser* self, PyObject* unicode) {
         PyErr_Format(PyExc_TypeError, "reader.read() returned %R, expected str", Py_TYPE(unicode));
         FINISH_WITH(0);
     }
-    if (PyUnicode_READY(unicode)) {
-        FINISH_WITH(0);
-    }
 
     Py_ssize_t len = PyUnicode_GET_LENGTH(unicode);
     assert(len >= 0);
@@ -929,6 +926,9 @@ static PyModuleDef_Slot ModuleSlots[] = {
     {Py_mod_exec, module_exec},
 #if PY_VERSION_HEX >= 0x030C0000
     {Py_mod_multiple_interpreters, Py_MOD_PER_INTERPRETER_GIL_SUPPORTED},
+#endif
+#if PY_VERSION_HEX >= 0x030D0000
+    {Py_mod_gil, Py_MOD_GIL_NOT_USED},
 #endif
     {0, NULL},
 };
